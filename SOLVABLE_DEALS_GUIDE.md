@@ -91,8 +91,8 @@ await generator.preGenerateDeals(20, DIFFICULTY_LEVELS.MEDIUM);
 ```
 Generate Seed → Simulate Game → Verify Win → Cache Result
      ↓              ↓               ↓            ↓
-   Random      Heuristic      Check Auto-    Store in
-  BigInt       Solver AI      Complete     localStorage
+   Random   Backtracking DFS   Check Auto-    Store in
+  BigInt    Solver (iterative) Complete     localStorage
 ```
 
 ---
@@ -397,8 +397,8 @@ createDealBrowserUI();
 |-----------|-------|------|-------------------|
 | Catalog Lookup | 100 deals | < 1ms | <0.01ms |
 | Cache Retrieval | 100 deals | 0ms | 0ms |
-| New Deal Generation | 10 deals | 0ms | 0ms (catalog used) |
-| Pre-Generate 20 Deals | 20 deals | ~5-10s | ~250-500ms |
+| New Deal Generation | 10 deals | ~1-5s | ~100-500ms |
+| Pre-Generate 20 Deals | 20 deals | ~10-30s | ~500-1500ms |
 
 ### Memory Usage
 
@@ -496,11 +496,12 @@ KL-0004-9E37-B
 
 ### Solver Algorithm
 
-Uses **greedy heuristic search** with:
-- Foundation move prioritization
-- Cycle detection (state hashing)
-- 10,000 step budget
-- Auto-complete detection
+Uses **iterative backtracking DFS** with:
+- Exhaustive move generation (all legal moves, ordered by priority)
+- Foundation moves first, card-revealing moves next, draw/recycle last
+- Full-state cycle detection (path set + visited set)
+- Explicit stack (no recursion, no stack overflow)
+- 300,000 state exploration budget per deal
 
 ### Cache Structure
 

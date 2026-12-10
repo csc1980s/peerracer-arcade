@@ -261,7 +261,7 @@ export class SolvableDealGenerator {
           code: code,
           difficulty: result.difficulty,
           name: this._generateDealName(),
-          movesPar: result.steps,
+          movesPar: result.moves,
           verified: this.gameType.startsWith('klondike'),
           generatedAt: Date.now()
         };
@@ -283,7 +283,7 @@ export class SolvableDealGenerator {
   _verifySolvability(seed) {
     // Determine which solver to use based on game type
     if (this.gameType.startsWith('klondike')) {
-      return HeuristicSolver.solveKlondike(seed, 10000, this.gameType === 'klondike_3' ? 3 : 1);
+      return HeuristicSolver.solveKlondike(seed, 300000, this.gameType === 'klondike_3' ? 3 : 1);
     } else if (this.gameType === 'freecell') {
       // FreeCell: nearly all deals are solvable, quick check
       return { solved: true, steps: 80, difficulty: 'Medium', timedOut: false };
